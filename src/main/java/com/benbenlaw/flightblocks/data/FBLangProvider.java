@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 public class FBLangProvider extends LanguageProvider {
 
     public FBLangProvider(PackOutput output) {
-        super(output, FlightBlocks.MOD_ID, "en_us");
+        super(output, "en_us");
     }
 
     @Override

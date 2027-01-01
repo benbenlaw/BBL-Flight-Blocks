@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 public class FBModelProvider extends ModelProvider {
 
     public FBModelProvider(PackOutput output) {
-        super(output, FlightBlocks.MOD_ID);
+        super(output);
     }
 
     @Override

@@ -2,7 +2,7 @@ package com.benbenlaw.flightblocks.data;
 
 import com.benbenlaw.flightblocks.block.FBBLocks;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.data.loot.packs.VanillaBlockLoot;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -14,8 +14,8 @@ public class FBLootTableProvider extends VanillaBlockLoot {
 
     private final Set<Block> knownBlocks = new ReferenceOpenHashSet<>();
 
-    public FBLootTableProvider(HolderLookup.Provider provider) {
-        super(provider);
+    public FBLootTableProvider(LootTableSubProvider.Context context) {
+        super(context);
     }
 
     @Override
@@ -31,7 +31,7 @@ public class FBLootTableProvider extends VanillaBlockLoot {
 
     @NotNull
     @Override
-    protected Iterable<Block> getKnownBlocks() {
+    public Iterable<Block> getKnownBlocks() {
         return knownBlocks;
     }
 }

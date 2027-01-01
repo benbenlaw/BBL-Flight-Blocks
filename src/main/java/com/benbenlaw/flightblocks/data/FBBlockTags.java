@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 public class FBBlockTags extends BlockTagsProvider {
 
     FBBlockTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, FlightBlocks.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override
@@ -20,7 +20,7 @@ public class FBBlockTags extends BlockTagsProvider {
 
         //Pickaxe
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(FBBLocks.FLIGHT_BLOCK.get())
+                .add(FBBLocks.FLIGHT_BLOCK.get().builtInRegistryHolder().key())
         ;
 
     }

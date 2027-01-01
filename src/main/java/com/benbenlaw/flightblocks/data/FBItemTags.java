@@ -12,7 +12,7 @@ public class FBItemTags extends ItemTagsProvider {
 
 
     public FBItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, FlightBlocks.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

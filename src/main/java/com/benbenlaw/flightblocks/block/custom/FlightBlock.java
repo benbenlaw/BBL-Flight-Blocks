@@ -3,7 +3,6 @@ package com.benbenlaw.flightblocks.block.custom;
 import com.benbenlaw.flightblocks.block.FlightBlockEntities;
 import com.benbenlaw.flightblocks.block.entity.FlightBlockEntity;
 import com.benbenlaw.flightblocks.block.entity.renderer.ClientRenderState;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,15 +27,9 @@ import static com.benbenlaw.flightblocks.block.entity.FlightBlockEntity.RANGE;
 
 public class FlightBlock extends BaseEntityBlock {
 
-    public static final MapCodec<FlightBlock> CODEC = simpleCodec(FlightBlock::new);
     protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 5.0, 16.0);
     public FlightBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

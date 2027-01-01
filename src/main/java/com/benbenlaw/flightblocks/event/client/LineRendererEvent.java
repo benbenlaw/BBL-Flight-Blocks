@@ -3,48 +3,45 @@ package com.benbenlaw.flightblocks.event.client;
 import com.benbenlaw.flightblocks.FlightBlocks;
 import com.benbenlaw.flightblocks.block.entity.FlightBlockEntity;
 import com.benbenlaw.flightblocks.block.entity.renderer.ClientRenderState;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
-@EventBusSubscriber(modid = FlightBlocks.MOD_ID)
+@EventBusSubscriber(modid = FlightBlocks.MOD_ID, value = Dist.CLIENT)
 public class LineRendererEvent {
 
+    private static final ContextKey<AABB> FLIGHT_AREA =
+            new ContextKey<>(FlightBlocks.rl("flight_area"));
+
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent.AfterTranslucentBlocks event) {
-
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || ClientRenderState.get() == null) return;
-
+    public static void onExtractLevelRenderState(ExtractLevelRenderStateEvent event) {
         BlockPos pos = ClientRenderState.get();
-        BlockEntity be = mc.level.getBlockEntity(pos);
+        if (pos == null) return;
+
+        BlockEntity be = event.getLevel().getBlockEntity(pos);
         if (!(be instanceof FlightBlockEntity flightBlock)) return;
 
-        AABB box = flightBlock.createArea();
+        // Relative to the camera, which is the space the geometry is submitted in
+        Vec3 cam = event.getCamera().position();
+        event.getRenderState().setRenderData(FLIGHT_AREA, flightBlock.createArea().move(-cam.x, -cam.y, -cam.z));
+    }
 
-        PoseStack poseStack = event.getPoseStack();
-        MultiBufferSource.BufferSource buffer = mc.renderBuffers().bufferSource();
+    @SubscribeEvent
+    public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
+        AABB area = event.getLevelRenderState().getRenderData(FLIGHT_AREA);
+        if (area == null) return;
 
-        Vec3 cam = mc.gameRenderer.getMainCamera().position();
-
-        VertexConsumer lineBuilder = buffer.getBuffer(RenderTypes.lines());
-
-        AABB shifted = box.move(-cam.x, -cam.y, -cam.z);
-
-        ShapeRenderer.renderShape(poseStack, lineBuilder, Shapes.create(shifted), 0, 0, 0, ARGB.colorFromFloat(0.4F, 1, 1, 0),2f);
-
-        buffer.endBatch();
+        event.getSubmitNodeCollector().submitShapeOutline(event.getPoseStack(), Shapes.create(area),
+                RenderTypes.lines(), ARGB.colorFromFloat(0.4F, 1, 1, 0), 2f, true);
     }
 }
